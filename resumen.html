@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumen Nutricional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+    }
+    
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(-8deg); }
+    }
+    
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .float-emoji {
+      animation: float 4s ease-in-out infinite;
+    }
+    
+    .float-emoji-reverse {
+      animation: floatReverse 5s ease-in-out infinite;
+    }
+    
+    .float-emoji-slow {
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .slide-in-up {
+      animation: slideInUp 0.6s ease-out forwards;
+    }
+    
+    .slide-in-down {
+      animation: slideInDown 0.6s ease-out forwards;
+    }
+    
+    .scale-in {
+      animation: scaleIn 0.6s ease-out forwards;
+    }
+    
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+    
+    .stat-card {
+      background: linear-gradient(135deg, var(--color-light) 0%, var(--color-lighter) 100%);
+      border-left: 4px solid var(--color-main);
+    }
+    
+    .insight-card {
+      border-left: 4px solid currentColor;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto bg-gradient-to-br from-emerald-50 via-white to-blue-50 min-h-full"><!-- Emojis flotantes decorativos -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0"><span class="absolute top-10 left-10 text-4xl float-emoji opacity-40">🍎</span> <span class="absolute top-20 right-20 text-3xl float-emoji-reverse opacity-30">🥗</span> <span class="absolute top-40 left-1/4 text-2xl float-emoji-slow opacity-25">🥦</span> <span class="absolute bottom-40 right-10 text-4xl float-emoji opacity-35">🥕</span> <span class="absolute bottom-20 left-20 text-3xl float-emoji-reverse opacity-30">🍇</span> <span class="absolute top-1/3 right-1/4 text-2xl float-emoji-slow opacity-25">🌽</span> <span class="absolute bottom-1/3 left-1/3 text-3xl float-emoji opacity-20">🥑</span>
+  </div>
+  <div class="relative z-10 w-full max-w-6xl mx-auto px-4 py-8"><!-- Header -->
+   <header class="text-center mb-12 slide-in-down">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 shadow-lg mb-4"><span class="text-4xl">📊</span>
+    </div>
+    <h1 id="main-title" class="text-3xl md:text-4xl font-extrabold text-gray-800 mb-2">Resumen nutricional</h1>
+    <p id="subtitle" class="text-gray-500 text-lg">Análisis completo de tu comida</p>
+   </header><!-- Mensaje sin datos -->
+   <div id="no-data-message" class="text-center py-12 slide-in-up"><span class="text-6xl mb-4 block">🔍</span>
+    <p class="text-gray-500 text-lg mb-4">No hay alimentos seleccionados</p><button id="btn-back-no-data" class="px-6 py-3 bg-gradient-to-r from-gray-400 to-gray-500 rounded-2xl font-bold text-white hover:shadow-lg transition-all duration-300"> ← Volver a seleccionar </button>
+   </div><!-- Contenedor principal (oculto si no hay datos) -->
+   <div id="main-content" class="hidden"><!-- Lista de alimentos seleccionados -->
+    <div class="mb-12 slide-in-up stagger-1">
+     <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2"><span>🍽️</span> Alimentos seleccionados</h2>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="foods-list"><!-- Se genera dinámicamente -->
+     </div>
+    </div><!-- Tarjetas de totales -->
+    <div class="mb-12">
+     <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2"><span>⚡</span> Totales nutricionales</h2>
+     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="stats-grid"><!-- Se genera dinámicamente -->
+     </div>
+    </div><!-- Gráfico de macronutrientes -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12"><!-- Pie Chart -->
+     <div class="bg-white rounded-3xl p-6 shadow-lg slide-in-up stagger-3">
+      <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">📈 Proporción de macronutrientes</h3>
+      <div class="flex items-center justify-center" style="min-height: 300px;">
+       <canvas id="macro-chart" style="max-width: 300px;"></canvas>
+      </div>
+     </div><!-- Detalles de macros -->
+     <div class="space-y-3 slide-in-up stagger-4">
+      <h3 class="text-xl font-bold text-gray-800 mb-4">🎯 Desglose detallado</h3>
+      <div class="bg-gradient-to-br from-red-50 to-rose-50 p-4 rounded-2xl border-l-4 border-red-400">
+       <p class="text-gray-600 text-sm mb-1">Proteína</p>
+       <p class="text-2xl font-bold text-red-600" id="detail-protein">0g</p>
+       <p class="text-xs text-gray-500 mt-1">4 kcal por gramo</p>
+      </div>
+      <div class="bg-gradient-to-br from-yellow-50 to-amber-50 p-4 rounded-2xl border-l-4 border-yellow-400">
+       <p class="text-gray-600 text-sm mb-1">Carbohidratos</p>
+       <p class="text-2xl font-bold text-yellow-600" id="detail-carbs">0g</p>
+       <p class="text-xs text-gray-500 mt-1">4 kcal por gramo</p>
+      </div>
+      <div class="bg-gradient-to-br from-orange-50 to-red-50 p-4 rounded-2xl border-l-4 border-orange-400">
+       <p class="text-gray-600 text-sm mb-1">Grasas</p>
+       <p class="text-2xl font-bold text-orange-600" id="detail-fat">0g</p>
+       <p class="text-xs text-gray-500 mt-1">9 kcal por gramo</p>
+      </div>
+     </div>
+    </div><!-- Insights y análisis -->
+    <div class="mb-12 slide-in-up stagger-5">
+     <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2"><span>💡</span> Análisis inteligente</h2>
+     <div class="space-y-3" id="insights-list"><!-- Se genera dinámicamente -->
+     </div>
+    </div><!-- Indicador de calorías vs recomendación -->
+    <div class="bg-white rounded-3xl p-8 mb-12 shadow-lg slide-in-up stagger-2">
+     <h3 class="text-xl font-bold text-gray-800 mb-6 text-center">🎯 Análisis de calorías</h3>
+     <div class="space-y-4">
+      <div>
+       <div class="flex justify-between mb-2"><span class="text-gray-700 font-semibold">Consumo actual</span> <span id="calories-percentage" class="text-blue-600 font-bold">0%</span>
+       </div>
+       <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+        <div id="calories-bar" class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+       </div>
+       <p class="text-sm text-gray-500 mt-2">Recomendación diaria: 2000 kcal</p>
+      </div>
+      <div class="grid grid-cols-2 gap-4 mt-6">
+       <div class="bg-blue-50 p-4 rounded-xl text-center">
+        <p class="text-gray-600 text-sm">Calorías totales</p>
+        <p id="total-cal-large" class="text-3xl font-bold text-blue-600 mt-2">0</p>
+        <p class="text-xs text-gray-500 mt-1">kcal</p>
+       </div>
+       <div class="bg-blue-50 p-4 rounded-xl text-center">
+        <p class="text-gray-600 text-sm">Calorías restantes</p>
+        <p id="remaining-cal" class="text-3xl font-bold text-blue-600 mt-2">2000</p>
+        <p class="text-xs text-gray-500 mt-1">kcal</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Botones de acción -->
+   <div class="flex flex-col sm:flex-row gap-4 justify-center pb-8"><button id="btn-back" class="px-8 py-4 bg-white border-2 border-gray-300 rounded-2xl font-bold text-gray-600 hover:bg-gray-50 transition-all duration-300 active:scale-95"> ← Regresar </button> <button id="btn-adjust" class="px-8 py-4 bg-gradient-to-r from-purple-400 to-indigo-500 rounded-2xl font-bold text-white shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95"> ⚙️ Ajustar cantidades </button> <button id="btn-confirm" class="px-8 py-4 bg-gradient-to-r from-green-400 to-emerald-500 rounded-2xl font-bold text-white shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95"> ✅ Confirmar comida </button>
+   </div>
+  </div><!-- Toast notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg transition-all duration-300 opacity-0 pointer-events-none z-50"><span id="toast-message">Mensaje</span>
+  </div>
+  <script>
+    // ==========================================
+    // ESTADO DE LA APLICACIÓN
+    // ==========================================
+    let selectedFoods = [];
+    let totals = {
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+      fiber: 0,
+      sugar: 0
+    };
+
+    const DAILY_RECOMMENDATION = 2000; // Calorías recomendadas por día
+
+    // ==========================================
+    // CONFIGURACIÓN DEL SDK
+    // ==========================================
+    const defaultConfig = {
+      main_title: 'Resumen nutricional',
+      subtitle: 'Análisis completo de tu comida'
+    };
+
+    let config = { ...defaultConfig };
+
+    // ==========================================
+    // FUNCIONES DE CÁLCULO
+    // ==========================================
+    function calculateTotals() {
+      totals = {
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+        fiber: 0,
+        sugar: 0
+      };
+
+      selectedFoods.forEach(item => {
+        const multiplier = item.quantity / 100;
+        totals.calories += Math.round(item.food.calories * multiplier);
+        totals.protein += parseFloat((item.food.protein * multiplier).toFixed(1));
+        totals.carbs += parseFloat((item.food.carbs * multiplier).toFixed(1));
+        totals.fat += parseFloat((item.food.fat * multiplier).toFixed(1));
+        totals.fiber += parseFloat((item.food.fiber * multiplier).toFixed(1));
+        totals.sugar += parseFloat((item.food.sugar * multiplier).toFixed(1));
+      });
+    }
+
+    function generateInsights() {
+      const insights = [];
+
+      // Insight de calorías
+      const calPercentage = (totals.calories / DAILY_RECOMMENDATION * 100).toFixed(0);
+      if (totals.calories < 500) {
+        insights.push({
+          icon: '⚠️',
+          title: 'Comida ligera',
+          message: `Solo ${totals.calories} kcal. Es una comida muy ligera, perfecta como snack.`,
+          color: 'blue'
+        });
+      } else if (totals.calories < 800) {
+        insights.push({
+          icon: '✅',
+          title: 'Comida equilibrada',
+          message: `${totals.calories} kcal. Una comida balanceada y nutritiva.`,
+          color: 'green'
+        });
+      } else if (totals.calories < 1200) {
+        insights.push({
+          icon: '⭐',
+          title: 'Comida completa',
+          message: `${totals.calories} kcal. Una comida sustancial y completa.`,
+          color: 'amber'
+        });
+      } else {
+        insights.push({
+          icon: '📈',
+          title: 'Comida abundante',
+          message: `${totals.calories} kcal. Representa el ${calPercentage}% de tu consumo diario recomendado.`,
+          color: 'orange'
+        });
+      }
+
+      // Insight de proteína
+      if (totals.protein < 10) {
+        insights.push({
+          icon: '💪',
+          title: 'Proteína baja',
+          message: `Solo ${totals.protein}g de proteína. Considera agregar más fuentes de proteína.`,
+          color: 'red'
+        });
+      } else if (totals.protein < 30) {
+        insights.push({
+          icon: '💪',
+          title: 'Proteína moderada',
+          message: `${totals.protein}g de proteína. Buen aporte protéico para una comida.`,
+          color: 'blue'
+        });
+      } else {
+        insights.push({
+          icon: '💪',
+          title: 'Proteína alta',
+          message: `${totals.protein}g de proteína. Excelente para recuperación muscular.`,
+          color: 'green'
+        });
+      }
+
+      // Insight de fibra
+      if (totals.fiber < 3) {
+        insights.push({
+          icon: '🌾',
+          title: 'Fibra insuficiente',
+          message: `${totals.fiber}g de fibra. Agrega más verduras o cereales integrales.`,
+          color: 'amber'
+        });
+      } else if (totals.fiber < 8) {
+        insights.push({
+          icon: '🌾',
+          title: 'Fibra buena',
+          message: `${totals.fiber}g de fibra. Bueno para la digestión.`,
+          color: 'green'
+        });
+      } else {
+        insights.push({
+          icon: '🌾',
+          title: 'Fibra excelente',
+          message: `${totals.fiber}g de fibra. Excelente para digestión y saciedad.`,
+          color: 'emerald'
+        });
+      }
+
+      // Insight de balance macros
+      const totalMacroCalories = (totals.protein * 4) + (totals.carbs * 4) + (totals.fat * 9);
+      const proteinPercentage = ((totals.protein * 4) / totalMacroCalories * 100).toFixed(0);
+      const carbsPercentage = ((totals.carbs * 4) / totalMacroCalories * 100).toFixed(0);
+      const fatPercentage = ((totals.fat * 9) / totalMacroCalories * 100).toFixed(0);
+
+      if (proteinPercentage > 30) {
+        insights.push({
+          icon: '⚡',
+          title: 'Balance de macros',
+          message: `Proteína: ${proteinPercentage}%, Carbohidratos: ${carbsPercentage}%, Grasas: ${fatPercentage}%. Perfil proteico elevado.`,
+          color: 'purple'
+        });
+      } else if (carbsPercentage > 60) {
+        insights.push({
+          icon: '⚡',
+          title: 'Balance de macros',
+          message: `Proteína: ${proteinPercentage}%, Carbohidratos: ${carbsPercentage}%, Grasas: ${fatPercentage}%. Rica en carbohidratos.`,
+          color: 'yellow'
+        });
+      } else {
+        insights.push({
+          icon: '⚡',
+          title: 'Balance equilibrado',
+          message: `Proteína: ${proteinPercentage}%, Carbohidratos: ${carbsPercentage}%, Grasas: ${fatPercentage}%. Balance macro saludable.`,
+          color: 'green'
+        });
+      }
+
+      return insights;
+    }
+
+    // ==========================================
+    // FUNCIONES DE RENDERIZADO
+    // ==========================================
+    function renderFoodsList() {
+      const list = document.getElementById('foods-list');
+      
+      if (selectedFoods.length === 0) {
+        list.innerHTML = '<p class="text-gray-500 col-span-full">No hay alimentos seleccionados</p>';
+        return;
+      }
+
+      list.innerHTML = selectedFoods.map((item, index) => {
+        const calories = Math.round((item.food.calories * item.quantity) / 100);
+        return `
+          <div class="bg-white rounded-2xl p-4 border-2 border-gray-100 shadow-md hover:shadow-lg transition-all duration-300 slide-in-up stagger-${(index % 5) + 1}">
+            <div class="flex items-start justify-between">
+              <div class="flex items-start gap-3">
+                <span class="text-3xl">${item.food.icon}</span>
+                <div>
+                  <p class="font-bold text-gray-800">${item.food.name}</p>
+                  <p class="text-sm text-gray-500">${item.quantity}g</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-orange-500">${calories}</p>
+                <p class="text-xs text-gray-500">kcal</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStats() {
+      const grid = document.getElementById('stats-grid');
+
+      const stats = [
+        {
+          label: 'Calorías',
+          value: totals.calories,
+          unit: 'kcal',
+          icon: '🔥',
+          color: 'from-orange-400 to-red-500',
+          lightColor: 'from-orange-50 to-red-50'
+        },
+        {
+          label: 'Proteína',
+          value: totals.protein,
+          unit: 'g',
+          icon: '💪',
+          color: 'from-red-400 to-rose-500',
+          lightColor: 'from-red-50 to-rose-50'
+        },
+        {
+          label: 'Carbohidratos',
+          value: totals.carbs,
+          unit: 'g',
+          icon: '🌾',
+          color: 'from-yellow-400 to-amber-500',
+          lightColor: 'from-yellow-50 to-amber-50'
+        },
+        {
+          label: 'Grasas',
+          value: totals.fat,
+          unit: 'g',
+          icon: '🫒',
+          color: 'from-orange-400 to-yellow-500',
+          lightColor: 'from-orange-50 to-yellow-50'
+        },
+        {
+          label: 'Fibra',
+          value: totals.fiber,
+          unit: 'g',
+          icon: '🌿',
+          color: 'from-green-400 to-emerald-500',
+          lightColor: 'from-green-50 to-emerald-50'
+        }
+      ];
+
+      grid.innerHTML = stats.map((stat, idx) => `
+        <div class="bg-gradient-to-br ${stat.lightColor} rounded-2xl p-6 border-2 border-gray-100 shadow-md hover:shadow-lg transition-all duration-300 slide-in-up stagger-${(idx % 5) + 1}">
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-3xl">${stat.icon}</span>
+            <span class="text-xs text-gray-500 font-semibold">${stat.label}</span>
+          </div>
+          <p class="text-3xl font-bold text-gray-800">${stat.value}</p>
+          <p class="text-sm text-gray-600">${stat.unit}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderInsights() {
+      const list = document.getElementById('insights-list');
+      const insights = generateInsights();
+
+      const colorMap = {
+        blue: 'from-blue-50 to-blue-100 text-blue-700 border-blue-300',
+        green: 'from-green-50 to-green-100 text-green-700 border-green-300',
+        red: 'from-red-50 to-red-100 text-red-700 border-red-300',
+        amber: 'from-amber-50 to-amber-100 text-amber-700 border-amber-300',
+        orange: 'from-orange-50 to-orange-100 text-orange-700 border-orange-300',
+        emerald: 'from-emerald-50 to-emerald-100 text-emerald-700 border-emerald-300',
+        purple: 'from-purple-50 to-purple-100 text-purple-700 border-purple-300',
+        yellow: 'from-yellow-50 to-yellow-100 text-yellow-700 border-yellow-300'
+      };
+
+      list.innerHTML = insights.map((insight, idx) => `
+        <div class="bg-gradient-to-r ${colorMap[insight.color]} p-4 rounded-2xl border-l-4 slide-in-up stagger-${(idx % 5) + 1}">
+          <div class="flex gap-3">
+            <span class="text-2xl flex-shrink-0">${insight.icon}</span>
+            <div>
+              <p class="font-bold text-sm">${insight.title}</p>
+              <p class="text-xs mt-1 opacity-90">${insight.message}</p>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderMacroChart() {
+      // Destruir gráfico anterior si existe
+      if (window.macroChartInstance) {
+        window.macroChartInstance.destroy();
+      }
+
+      const ctx = document.getElementById('macro-chart');
+      if (!ctx) return;
+
+      const proteinCals = totals.protein * 4;
+      const carbsCals = totals.carbs * 4;
+      const fatCals = totals.fat * 9;
+      const total = proteinCals + carbsCals + fatCals;
+
+      const proteinPercent = total > 0 ? (proteinCals / total * 100).toFixed(1) : 0;
+      const carbsPercent = total > 0 ? (carbsCals / total * 100).toFixed(1) : 0;
+      const fatPercent = total > 0 ? (fatCals / total * 100).toFixed(1) : 0;
+
+      window.macroChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            `Proteína\n${proteinPercent}%`,
+            `Carbohidratos\n${carbsPercent}%`,
+            `Grasas\n${fatPercent}%`
+          ],
+          datasets: [{
+            data: [proteinPercent, carbsPercent, fatPercent],
+            backgroundColor: [
+              '#EF4444', // Rojo
+              '#FBBF24', // Amarillo
+              '#FB923C'  // Naranja
+            ],
+            borderColor: [
+              '#DC2626',
+              '#F59E0B',
+              '#EA580C'
+            ],
+            borderWidth: 3,
+            hoverBorderWidth: 5,
+            hoverOffset: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                font: { family: "'Nunito', sans-serif", size: 14, weight: 'bold' },
+                color: '#1F2937',
+                padding: 20,
+                usePointStyle: true
+              }
+            }
+          }
+        }
+      });
+
+      // Actualizar detalles
+      document.getElementById('detail-protein').textContent = `${totals.protein}g`;
+      document.getElementById('detail-carbs').textContent = `${totals.carbs}g`;
+      document.getElementById('detail-fat').textContent = `${totals.fat}g`;
+    }
+
+    function renderCaloriesBar() {
+      const percentage = Math.min((totals.calories / DAILY_RECOMMENDATION) * 100, 100);
+      const remaining = Math.max(DAILY_RECOMMENDATION - totals.calories, 0);
+
+      document.getElementById('calories-bar').style.width = percentage + '%';
+      document.getElementById('calories-percentage').textContent = Math.round(percentage) + '%';
+      document.getElementById('total-cal-large').textContent = totals.calories;
+      document.getElementById('remaining-cal').textContent = remaining;
+    }
+
+    function render() {
+      calculateTotals();
+      renderFoodsList();
+      renderStats();
+      renderInsights();
+      renderMacroChart();
+      renderCaloriesBar();
+    }
+
+    // ==========================================
+    // CARGAR DATOS
+    // ==========================================
+    function loadData() {
+      // Intentar cargar de localStorage primero
+      const stored = localStorage.getItem('selectedFoods');
+      if (stored) {
+        try {
+          selectedFoods = JSON.parse(stored);
+          showMainContent();
+          render();
+          return;
+        } catch (e) {
+          console.error('Error cargando datos', e);
+        }
+      }
+
+      // Si no hay datos, mostrar mensaje
+      showNoData();
+    }
+
+    function showMainContent() {
+      document.getElementById('no-data-message').classList.add('hidden');
+      document.getElementById('main-content').classList.remove('hidden');
+    }
+
+    function showNoData() {
+      document.getElementById('no-data-message').classList.remove('hidden');
+      document.getElementById('main-content').classList.add('hidden');
+    }
+
+    // ==========================================
+    // UTILIDADES
+    // ==========================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    function setupEventListeners() {
+      // Botones finales
+     document.getElementById('btn-back').addEventListener('click', () => {
+  showToast('Regresando...');
+  setTimeout(() => {
+    window.location.href = 'seleccion.html';
+  }, 500);
+});
+
+document.getElementById('btn-back-no-data').addEventListener('click', () => {
+  showToast('Regresando...');
+  setTimeout(() => {
+    window.location.href = 'seleccion.html';
+  }, 500);
+});
+
+document.getElementById('btn-adjust').addEventListener('click', () => {
+  showToast('Redirigiendo a ajustar cantidades...');
+  setTimeout(() => {
+    window.location.href = 'seleccion.html';
+  }, 500);
+});
+
+
+    document.getElementById('btn-confirm').addEventListener('click', () => {
+  showToast('¡Comida confirmada! Guardando datos...');
+
+  setTimeout(() => {
+
+    const today = new Date().toISOString().split('T')[0];
+
+    const resumenDelDia = {
+  date: today,
+  meals: selectedFoods,
+  total_calories: totals.calories,
+  proteins: totals.protein,
+  carbs: totals.carbs,
+  fats: totals.fat,
+  daily_goal: DAILY_RECOMMENDATION, // 🔥 NUEVO
+  notes: '',
+  created_at: new Date().toISOString()
+};
+
+    localStorage.setItem(
+      'pendingDayRecord',
+      JSON.stringify(resumenDelDia)
+    );
+localStorage.setItem("caloriasConsumidasHoy", totals.calories);
+localStorage.setItem("caloriasObjetivoDiario", DAILY_RECOMMENDATION);
+
+    showToast('Comida registrada exitosamente');
+    window.location.href = 'calendario.html';
+
+  }, 1000);
+});
+
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN DEL SDK
+    // ==========================================
+    async function initSDK() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...newConfig };
+            document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['main_title', cfg.main_title || defaultConfig.main_title],
+            ['subtitle', cfg.subtitle || defaultConfig.subtitle]
+          ])
+        });
+      }
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN PRINCIPAL
+    // ==========================================
+    async function init() {
+      await initSDK();
+      setupEventListeners();
+      loadData();
+    }
+
+    // Iniciar cuando el DOM esté listo
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c61f82e80db825b',t:'MTc2OTc4NjU5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

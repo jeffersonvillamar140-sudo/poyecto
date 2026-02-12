@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario Nutricional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-15px) rotate(5deg); }
+      50% { transform: translateY(-8px) rotate(-3deg); }
+      75% { transform: translateY(-20px) rotate(3deg); }
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes starPop {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.3); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .floating-emoji {
+      animation: float 6s ease-in-out infinite;
+      pointer-events: none;
+      user-select: none;
+    }
+    
+    .fade-in-up {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    
+    .star-animate {
+      animation: starPop 0.4s ease-out forwards;
+    }
+    
+    .day-cell:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .day-cell {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .modal-backdrop {
+      backdrop-filter: blur(8px);
+    }
+    
+    .btn-hover:hover {
+      animation: pulse 0.6s ease-in-out infinite;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 25%, #c8e6c9 50%, #dcedc8 75%, #e8f5e9 100%);
+    }
+    
+    .star-green { color: #4caf50; }
+    .star-yellow { color: #ffc107; }
+    .star-red { color: #f44336; }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="gradient-bg min-h-full w-full overflow-auto relative"><!-- Floating Emojis -->
+   <div class="fixed inset-0 overflow-hidden pointer-events-none z-0"><span class="floating-emoji absolute text-4xl" style="top: 8%; left: 5%; animation-delay: 0s;">🍎</span> <span class="floating-emoji absolute text-3xl" style="top: 15%; right: 8%; animation-delay: 1s;">🥦</span> <span class="floating-emoji absolute text-4xl" style="top: 35%; left: 3%; animation-delay: 2s;">🥕</span> <span class="floating-emoji absolute text-3xl" style="top: 50%; right: 5%; animation-delay: 0.5s;">🥑</span> <span class="floating-emoji absolute text-4xl" style="top: 70%; left: 8%; animation-delay: 1.5s;">🍇</span> <span class="floating-emoji absolute text-3xl" style="top: 85%; right: 10%; animation-delay: 2.5s;">🥗</span> <span class="floating-emoji absolute text-4xl" style="top: 25%; right: 15%; animation-delay: 3s;">🌽</span> <span class="floating-emoji absolute text-3xl" style="top: 60%; left: 12%; animation-delay: 3.5s;">🫐</span>
+   </div><!-- Main Content -->
+   <div class="relative z-10 max-w-4xl mx-auto px-4 py-8"><!-- Header -->
+    <header class="text-center mb-8 fade-in-up">
+     <h1 id="main-title" class="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-500 mb-3">📅 Calendario Nutricional</h1>
+     <p id="motivational-quote" class="text-lg text-teal-700 font-medium italic max-w-xl mx-auto">"Cada día es una nueva oportunidad para cuidar tu cuerpo"</p>
+    </header><!-- Legend -->
+    <div class="bg-white/80 backdrop-blur rounded-2xl p-4 mb-6 shadow-lg fade-in-up" style="animation-delay: 0.1s;">
+     <h3 class="text-sm font-bold text-gray-600 mb-3 text-center">Leyenda</h3>
+     <div class="flex flex-wrap justify-center gap-4 text-sm">
+      <div class="flex items-center gap-2"><span class="star-green text-lg">⭐⭐⭐</span> <span class="text-gray-600">Excelente</span>
+      </div>
+      <div class="flex items-center gap-2"><span class="star-yellow text-lg">⭐⭐</span> <span class="text-gray-600">Moderado</span>
+      </div>
+      <div class="flex items-center gap-2"><span class="star-red text-lg">⭐</span> <span class="text-gray-600">Mejorable</span>
+      </div>
+      <div class="flex items-center gap-2"><span class="w-4 h-4 bg-gray-200 rounded"></span> <span class="text-gray-600">Sin datos</span>
+      </div>
+     </div>
+    </div><!-- Month Navigation -->
+    <div class="flex items-center justify-between mb-4 fade-in-up" style="animation-delay: 0.2s;"><button id="prev-month" class="bg-white/80 hover:bg-white text-teal-600 font-bold py-2 px-4 rounded-xl shadow-md transition-all hover:scale-105"> ← Anterior </button>
+     <h2 id="current-month" class="text-2xl font-bold text-teal-800"></h2><button id="next-month" class="bg-white/80 hover:bg-white text-teal-600 font-bold py-2 px-4 rounded-xl shadow-md transition-all hover:scale-105"> Siguiente → </button>
+    </div><!-- Calendar Grid -->
+    <div class="bg-white/90 backdrop-blur rounded-3xl shadow-2xl p-4 md:p-6 mb-6 fade-in-up" style="animation-delay: 0.3s;"><!-- Weekday Headers -->
+     <div class="grid grid-cols-7 gap-2 mb-3">
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Dom
+      </div>
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Lun
+      </div>
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Mar
+      </div>
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Mié
+      </div>
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Jue
+      </div>
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Vie
+      </div>
+      <div class="text-center text-sm font-bold text-teal-600 py-2">
+       Sáb
+      </div>
+     </div><!-- Days Grid -->
+     <div id="calendar-grid" class="grid grid-cols-7 gap-2"><!-- Days will be generated here -->
+     </div>
+    </div><!-- No Data Message -->
+    <div id="no-data-message" class="hidden bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-6 text-center mb-6 fade-in-up"><span class="text-4xl mb-3 block">🥗</span>
+     <p class="text-yellow-700 font-semibold text-lg">Aún no has registrado comidas.</p>
+     <p class="text-yellow-600">¡Empieza hoy a cuidar tu alimentación!</p>
+    </div><!-- Action Buttons -->
+    <div class="flex flex-wrap justify-center gap-4 fade-in-up" style="animation-delay: 0.4s;"><button id="btn-back" class="btn-hover bg-gradient-to-r from-gray-500 to-gray-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all hover:shadow-xl flex items-center gap-2"> ← Volver </button> <button id="btn-finish" class="btn-hover bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-all hover:shadow-xl flex items-center gap-2"> ✅ Finalizar </button>
+    </div>
+   </div><!-- Day Detail Modal -->
+   <div id="day-modal" class="fixed inset-0 bg-black/50 modal-backdrop z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 transform transition-all scale-95 opacity-0" id="modal-content">
+     <div class="flex justify-between items-start mb-4">
+      <h3 id="modal-title" class="text-2xl font-bold text-teal-700"></h3><button id="close-modal" class="text-gray-400 hover:text-gray-600 text-2xl transition-colors">×</button>
+     </div>
+     <div id="modal-stars" class="text-center mb-4 text-3xl"></div>
+     <div class="space-y-3 mb-4">
+      <div class="flex justify-between items-center bg-orange-50 rounded-xl p-3"><span class="text-orange-600 font-semibold">🔥 Calorías</span> <span id="modal-calories" class="text-orange-700 font-bold"></span>
+      </div>
+      <div class="flex justify-between items-center bg-red-50 rounded-xl p-3"><span class="text-red-600 font-semibold">🥩 Proteínas</span> <span id="modal-protein" class="text-red-700 font-bold"></span>
+      </div>
+      <div class="flex justify-between items-center bg-amber-50 rounded-xl p-3"><span class="text-amber-600 font-semibold">🍞 Carbohidratos</span> <span id="modal-carbs" class="text-amber-700 font-bold"></span>
+      </div>
+      <div class="flex justify-between items-center bg-green-50 rounded-xl p-3"><span class="text-green-600 font-semibold">🥑 Grasas</span> <span id="modal-fat" class="text-green-700 font-bold"></span>
+      </div>
+     </div>
+     <div id="modal-evaluation" class="text-center p-4 rounded-xl mb-4"></div>
+     <p id="modal-message" class="text-center text-gray-600 italic text-sm"></p>
+    </div>
+   </div>
+  </div>
+ <script>
+  // Default configuration
+  const defaultConfig = {
+    main_title: "📅 Calendario Nutricional",
+    motivational_quote: "Cada día es una nueva oportunidad para cuidar tu cuerpo"
+  };
+
+  let config = { ...defaultConfig };
+  let currentDate = new Date();
+  let nutritionData = {};
+  let userIMC = null;
+
+  // Motivational messages
+  const motivationalMessages = {
+    excellent: [
+      "¡Increíble! Sigue así 💪",
+      "¡Eres un campeón de la nutrición! 🏆",
+      "Tu cuerpo te lo agradece 🌟",
+      "¡Día perfecto! Continúa así 🎉"
+    ],
+    moderate: [
+      "Buen esfuerzo, mañana será mejor 🙂",
+      "Vas por buen camino 🚀",
+      "Pequeños pasos, grandes resultados 🌱",
+      "¡Sigue intentándolo! 💫"
+    ],
+    needsWork: [
+      "Cada día es una nueva oportunidad 🌅",
+      "No te rindas, tú puedes 💪",
+      "Mañana será un nuevo comienzo 🌈",
+      "Aprende y mejora 📈"
+    ]
+  };
+
+  function getRandomMessage(type) {
+    const messages = motivationalMessages[type] || motivationalMessages.moderate;
+    return messages[Math.floor(Math.random() * messages.length)];
+  }
+
+  function evaluarDia(registro, imc) {
+    if (!registro || !registro.calories) {
+      return { stars: 0, color: 'gray', evaluation: 'Sin datos', type: 'noData' };
+    }
+
+    const calories = registro.calories || 0;
+    const protein = registro.protein || 0;
+    const carbs = registro.carbs || 0;
+    const fat = registro.fat || 0;
+
+    let objective = 'maintain';
+    let targetCalories = 2000;
+
+    if (imc) {
+      if (imc >= 25) {
+        objective = 'lose';
+        targetCalories = 1600;
+      } else if (imc < 18.5) {
+        objective = 'gain';
+        targetCalories = 2400;
+      }
+    }
+
+    let stars = 0;
+    let color = '';
+    let evaluation = '';
+    let type = '';
+
+    const caloriesDiff = calories - targetCalories;
+    const percentDiff = Math.abs(caloriesDiff) / targetCalories * 100;
+
+    const totalMacros = protein * 4 + carbs * 4 + fat * 9;
+    const proteinPercent = totalMacros > 0 ? (protein * 4 / totalMacros * 100) : 0;
+    const carbsPercent = totalMacros > 0 ? (carbs * 4 / totalMacros * 100) : 0;
+    const fatPercent = totalMacros > 0 ? (fat * 9 / totalMacros * 100) : 0;
+
+    const balanceScore = (
+      (proteinPercent >= 20 && proteinPercent <= 40 ? 1 : 0) +
+      (carbsPercent >= 40 && carbsPercent <= 60 ? 1 : 0) +
+      (fatPercent >= 15 && fatPercent <= 35 ? 1 : 0)
+    );
+
+    if (objective === 'lose') {
+      if (caloriesDiff <= 0 && percentDiff <= 15) {
+        stars = 3; color = 'green'; evaluation = '¡Excelente para tu objetivo!'; type = 'excellent';
+      } else if (caloriesDiff <= 200) {
+        stars = 2; color = 'yellow'; evaluation = 'Ligeramente por encima'; type = 'moderate';
+      } else {
+        stars = 1; color = 'red'; evaluation = 'Calorías muy elevadas'; type = 'needsWork';
+      }
+    } else if (objective === 'gain') {
+      if (caloriesDiff >= 0 && percentDiff <= 15) {
+        stars = 3; color = 'green'; evaluation = '¡Perfecto para ganar peso!'; type = 'excellent';
+      } else if (caloriesDiff >= -200) {
+        stars = 2; color = 'yellow'; evaluation = 'Calorías ligeramente bajas'; type = 'moderate';
+      } else {
+        stars = 1; color = 'red'; evaluation = 'Necesitas más calorías'; type = 'needsWork';
+      }
+    } else {
+      if (percentDiff <= 10 && balanceScore >= 2) {
+        stars = 3; color = 'green'; evaluation = '¡Balance perfecto!'; type = 'excellent';
+      } else if (percentDiff <= 20) {
+        stars = 2; color = 'yellow'; evaluation = 'Pequeño desbalance'; type = 'moderate';
+      } else {
+        stars = 1; color = 'red'; evaluation = 'Desbalance considerable'; type = 'needsWork';
+      }
+    }
+
+    return { stars, color, evaluation, type, objective };
+  }
+
+  function generateStars(count, color) {
+    if (count === 0) return '<span class="text-gray-300">—</span>';
+    const colorClass = color === 'green' ? 'star-green' : color === 'yellow' ? 'star-yellow' : 'star-red';
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      html += `<span class="${colorClass} star-animate" style="animation-delay: ${i * 0.1}s">⭐</span>`;
+    }
+    return html;
+  }
+
+  function getLocalDateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function getLocalDateKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+function loadData() {
+  try {
+    // Inicializar objeto
+    nutritionData = {};
+
+    const todayKey = getLocalDateKey();
+
+    // Cargar historial guardado
+    const historicalData = localStorage.getItem('nutritionHistory');
+    if (historicalData) {
+      const parsed = JSON.parse(historicalData);
+      if (parsed && typeof parsed === 'object') {
+        // ❌ Eliminar automáticamente días futuros
+        Object.keys(parsed).forEach(date => {
+          if (date <= todayKey) {
+            nutritionData[date] = parsed[date];
+          }
+        });
+      }
+    }
+
+    // Cargar registro pendiente del resumen
+    const pendingRecord = localStorage.getItem('pendingDayRecord');
+    if (pendingRecord) {
+      const raw = JSON.parse(pendingRecord);
+
+      // 🔥 Forzar siempre fecha local real
+      const dateKey = todayKey;
+
+      nutritionData[dateKey] = {
+        calories: raw.total_calories,
+        protein: raw.proteins,
+        carbs: raw.carbs,
+        fat: raw.fats,
+        meals: raw.meals,
+        created_at: new Date().toISOString()
+      };
+
+      // Guardar historial actualizado (ya limpio)
+      localStorage.setItem('nutritionHistory', JSON.stringify(nutritionData));
+
+      // Limpiar temporal
+      localStorage.removeItem('pendingDayRecord');
+    }
+
+    // Mostrar u ocultar mensaje
+    const hasData = Object.keys(nutritionData).length > 0;
+    document.getElementById('no-data-message').classList.toggle('hidden', hasData);
+
+  } catch (e) {
+    console.error('Error en loadData:', e);
+  }
+
+  renderCalendar();
+}
+
+
+  function renderCalendar() {
+    const grid = document.getElementById('calendar-grid');
+    grid.innerHTML = '';
+
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const emptyCell = document.createElement('div');
+      emptyCell.className = 'h-16 md:h-20';
+      grid.appendChild(emptyCell);
+    }
+
+    const today = new Date();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const record = nutritionData[dateStr];
+      const evaluation = evaluarDia(record, userIMC);
+
+      const isToday = year === today.getFullYear() && month === today.getMonth() && day === today.getDate();
+
+      const cell = document.createElement('div');
+      cell.className = `day-cell h-16 md:h-20 rounded-xl cursor-pointer flex flex-col items-center justify-center p-1 ${
+        evaluation.stars === 0 ? 'bg-gray-100' :
+        evaluation.color === 'green' ? 'bg-green-100 border-2 border-green-300' :
+        evaluation.color === 'yellow' ? 'bg-yellow-100 border-2 border-yellow-300' :
+        'bg-red-100 border-2 border-red-300'
+      } ${isToday ? 'ring-4 ring-teal-400 ring-offset-2' : ''}`;
+
+      cell.innerHTML = `
+        <span class="text-sm font-bold ${isToday ? 'text-teal-600' : 'text-gray-700'}">${day}</span>
+        <div class="text-xs mt-1">${generateStars(evaluation.stars, evaluation.color)}</div>
+      `;
+
+      cell.addEventListener('click', () => showDayModal(dateStr, day, record, evaluation));
+      grid.appendChild(cell);
+    }
+  }
+
+  function showDayModal(dateStr, day, record, evaluation) {
+    const modal = document.getElementById('day-modal');
+    const content = document.getElementById('modal-content');
+
+    const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    document.getElementById('modal-title').textContent = `${day} de ${monthNames[currentDate.getMonth()]}`;
+
+    if (record && evaluation.stars > 0) {
+      document.getElementById('modal-stars').innerHTML = generateStars(evaluation.stars, evaluation.color);
+      document.getElementById('modal-calories').textContent = `${record.calories} kcal`;
+      document.getElementById('modal-protein').textContent = `${record.protein} g`;
+      document.getElementById('modal-carbs').textContent = `${record.carbs} g`;
+      document.getElementById('modal-fat').textContent = `${record.fat} g`;
+
+      const evalDiv = document.getElementById('modal-evaluation');
+      evalDiv.textContent = evaluation.evaluation;
+      evalDiv.className = `text-center p-4 rounded-xl mb-4 font-bold ${
+        evaluation.color === 'green' ? 'bg-green-100 text-green-700' :
+        evaluation.color === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
+        'bg-red-100 text-red-700'
+      }`;
+
+      document.getElementById('modal-message').textContent = getRandomMessage(evaluation.type);
+    } else {
+      document.getElementById('modal-stars').innerHTML = '<span class="text-gray-400">Sin datos</span>';
+      document.getElementById('modal-calories').textContent = '— kcal';
+      document.getElementById('modal-protein').textContent = '— g';
+      document.getElementById('modal-carbs').textContent = '— g';
+      document.getElementById('modal-fat').textContent = '— g';
+      document.getElementById('modal-evaluation').textContent = 'No hay registro para este día';
+      document.getElementById('modal-evaluation').className = 'text-center p-4 rounded-xl mb-4 font-bold bg-gray-100 text-gray-600';
+      document.getElementById('modal-message').textContent = '¡Registra tus comidas para ver tu progreso!';
+    }
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    setTimeout(() => {
+      content.classList.remove('scale-95', 'opacity-0');
+      content.classList.add('scale-100', 'opacity-100');
+    }, 10);
+  }
+
+  function closeModal() {
+    const modal = document.getElementById('day-modal');
+    const content = document.getElementById('modal-content');
+
+    content.classList.remove('scale-100', 'opacity-100');
+    content.classList.add('scale-95', 'opacity-0');
+
+    setTimeout(() => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }, 200);
+  }
+
+  function onConfigChange(cfg) {
+    document.getElementById('main-title').textContent = cfg.main_title || defaultConfig.main_title;
+    document.getElementById('motivational-quote').textContent = `"${cfg.motivational_quote || defaultConfig.motivational_quote}"`;
+  }
+
+  function init() {
+    document.getElementById('prev-month').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    document.getElementById('next-month').addEventListener('click', () => {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('day-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('day-modal')) closeModal();
+    });
+
+    document.getElementById('btn-back').addEventListener('click', () => {
+      window.history.back();
+    });
+
+    document.getElementById('btn-finish').addEventListener('click', () => {
+      localStorage.removeItem('pendingDayRecord');
+      window.location.href = 'final.html';
+    });
+
+    loadData();
+    onConfigChange(config);
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (cfg) => {
+          config = cfg;
+          onConfigChange(cfg);
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ["main_title", cfg.main_title || defaultConfig.main_title],
+          ["motivational_quote", cfg.motivational_quote || defaultConfig.motivational_quote]
+        ])
+      });
+    }
+  }
+
+  init();
+</script>
+
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c640773725e825b',t:'MTc2OTgwODE5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

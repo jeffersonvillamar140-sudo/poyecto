@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu Perfil de Salud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * {
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><text x="0" y="24" font-size="24">🥕</text></svg>') 16 16, auto;
+    }
+
+    html, body {
+      box-sizing: border-box;
+      font-family: 'Nunito', sans-serif;
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(-45deg, #1a3a1a 0%, #2d5a2d 25%, #3d7a3d 50%, #2d5a2d 75%, #1a3a1a 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) translateX(0px) rotate(0deg); opacity: 0.6; }
+      25% { transform: translateY(-30px) translateX(20px) rotate(90deg); opacity: 0.8; }
+      50% { transform: translateY(-60px) translateX(-20px) rotate(180deg); opacity: 0.6; }
+      75% { transform: translateY(-30px) translateX(-40px) rotate(270deg); opacity: 0.8; }
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.6)); }
+      50% { transform: scale(1.05); filter: drop-shadow(0 0 16px rgba(34, 197, 94, 0.8)); }
+    }
+
+    @keyframes bounce-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .floating-emoji {
+      position: fixed;
+      font-size: 3rem;
+      font-weight: bold;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .emoji-1 { animation: float 8s ease-in-out infinite; top: 10%; left: 5%; animation-delay: 0s; }
+    .emoji-2 { animation: float 10s ease-in-out infinite; top: 20%; right: 8%; animation-delay: 1s; }
+    .emoji-3 { animation: float 12s ease-in-out infinite; bottom: 15%; left: 10%; animation-delay: 2s; }
+    .emoji-4 { animation: float 9s ease-in-out infinite; top: 50%; right: 5%; animation-delay: 0.5s; }
+    .emoji-5 { animation: float 11s ease-in-out infinite; bottom: 25%; right: 15%; animation-delay: 1.5s; }
+    .emoji-6 { animation: float 8.5s ease-in-out infinite; top: 30%; left: 2%; animation-delay: 2.5s; }
+    .emoji-7 { animation: float 13s ease-in-out infinite; bottom: 10%; left: 30%; animation-delay: 0.8s; }
+    .emoji-8 { animation: float 10.5s ease-in-out infinite; top: 60%; left: 8%; animation-delay: 1.2s; }
+    .emoji-9 { animation: float 9.5s ease-in-out infinite; top: 15%; right: 20%; animation-delay: 2s; }
+    .emoji-10 { animation: float 11.5s ease-in-out infinite; bottom: 30%; right: 8%; animation-delay: 1.8s; }
+
+    .sparkle-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      transition: all 0.3s ease;
+    }
+
+    .glass-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .glass-input:focus {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(34, 197, 94, 0.8);
+      outline: none;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      transition: all 0.3s ease;
+      font-weight: 700;
+      color: white;
+      border: none;
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><text x="0" y="24" font-size="24">🥕</text></svg>') 16 16, pointer;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 24px rgba(34, 197, 94, 0.5);
+      animation: pulse-glow 1s ease-in-out;
+    }
+
+    .btn-gradient:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      color: white;
+      transition: all 0.3s ease;
+      cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><text x="0" y="24" font-size="24">🥕</text></svg>') 16 16, pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: rgba(34, 197, 94, 0.8);
+      transform: translateY(-3px);
+    }
+
+    .slide-in-down {
+      animation: slideInDown 0.6s ease-out forwards;
+      opacity: 0;
+    }
+
+    .slide-in-up {
+      animation: slideInUp 0.6s ease-out forwards;
+      opacity: 0;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+      opacity: 0;
+    }
+
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+    .stagger-6 { animation-delay: 0.6s; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #22c55e 0%, #84cc16 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .activity-option input:checked ~ div,
+    .objective-option input:checked ~ div {
+      background: rgba(34, 197, 94, 0.3);
+      border-color: #22c55e;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.5);
+    }
+
+    .activity-option div,
+    .objective-option div {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      color: white;
+    }
+
+    .activity-option:hover div,
+    .objective-option:hover div {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(34, 197, 94, 0.6);
+    }
+
+    label {
+      color: white;
+    }
+
+    select {
+      color: white;
+    }
+
+    select option {
+      background: #1a3a1a;
+      color: white;
+    }
+
+    #imc-card {
+      background: rgba(34, 197, 94, 0.15);
+      border: 2px solid rgba(34, 197, 94, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    #imc-category {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    #toast {
+      background: rgba(0, 0, 0, 0.85);
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .info-box {
+      background: rgba(34, 197, 94, 0.15);
+      border: 2px solid rgba(34, 197, 94, 0.4);
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    @media (max-width: 768px) {
+      .emoji-1, .emoji-2, .emoji-3, .emoji-4, .emoji-5,
+      .emoji-6, .emoji-7, .emoji-8, .emoji-9, .emoji-10 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body><!-- Partículas de fondo -->
+  <div class="sparkle-container"></div><!-- Emojis flotantes -->
+  <div class="floating-emoji emoji-1">
+   🥑
+  </div>
+  <div class="floating-emoji emoji-2">
+   🍓
+  </div>
+  <div class="floating-emoji emoji-3">
+   🍊
+  </div>
+  <div class="floating-emoji emoji-4">
+   🥕
+  </div>
+  <div class="floating-emoji emoji-5">
+   🥬
+  </div>
+  <div class="floating-emoji emoji-6">
+   🍇
+  </div>
+  <div class="floating-emoji emoji-7">
+   🍎
+  </div>
+  <div class="floating-emoji emoji-8">
+   🍋
+  </div>
+  <div class="floating-emoji emoji-9">
+   🥝
+  </div>
+  <div class="floating-emoji emoji-10">
+   🌱
+  </div>
+  <div class="relative z-10 w-full max-w-4xl mx-auto px-4 py-8 lg:py-12"><!-- Header -->
+   <header class="text-center mb-12 slide-in-down">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-green-400 to-lime-500 shadow-2xl mb-4 animate-bounce-gentle" style="animation: bounce-gentle 2s ease-in-out infinite;"><span class="text-4xl">💚</span>
+    </div>
+    <h1 id="main-title" class="text-5xl md:text-6xl font-extrabold text-white mb-3 drop-shadow-lg">Tu perfil de salud</h1>
+    <p id="subtitle" class="text-green-200 text-lg max-w-2xl mx-auto drop-shadow">Completa tu información para recibir recomendaciones personalizadas</p>
+   </header><!-- Contenedor principal -->
+   <div class="glass-card rounded-3xl overflow-hidden"><!-- Fondo decorativo -->
+    <div class="h-32 bg-gradient-to-r from-green-500 via-lime-400 to-emerald-500 opacity-80"></div><!-- Formulario -->
+    <div class="px-6 md:px-10 py-8 -mt-16 relative z-10">
+     <form id="health-form" class="space-y-8"><!-- Nombre -->
+      <div class="slide-in-up stagger-1"><label for="name" class="block text-sm font-semibold mb-3 flex items-center gap-2 text-white"> <span class="text-lg">👤</span> Nombre completo </label> <input type="text" id="name" placeholder="Juan Pérez" class="w-full px-4 py-3 rounded-xl glass-input">
+       <p class="text-xs text-green-200 mt-2">Se utilizará para personalizar tus recomendaciones</p>
+      </div><!-- Grid de datos básicos -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 slide-in-up stagger-2"><!-- Peso -->
+       <div><label for="weight" class="block text-sm font-semibold mb-3 flex items-center gap-2 text-white"> <span class="text-lg">⚖️</span> Peso (kg) </label> <input type="number" id="weight" placeholder="70" step="0.1" min="20" max="200" class="w-full px-4 py-3 rounded-xl glass-input">
+       </div><!-- Altura -->
+       <div><label for="height" class="block text-sm font-semibold mb-3 flex items-center gap-2 text-white"> <span class="text-lg">📏</span> Altura (cm) </label> <input type="number" id="height" placeholder="175" step="1" min="100" max="250" class="w-full px-4 py-3 rounded-xl glass-input">
+       </div>
+      </div><!-- Tarjeta de IMC -->
+      <div id="imc-card" class="hidden rounded-2xl p-6 slide-in-up stagger-3">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-green-100 font-medium mb-1">Tu Índice de Masa Corporal (IMC)</p>
+         <div class="flex items-baseline gap-2"><span id="imc-value" class="text-4xl font-bold gradient-text">0.0</span> <span id="imc-unit" class="text-green-200 text-sm">kg/m²</span>
+         </div>
+        </div>
+        <div class="text-right">
+         <div id="imc-category" class="inline-block px-4 py-2 rounded-full font-semibold text-white bg-gradient-to-r from-green-500 to-lime-500">
+          —
+         </div>
+        </div>
+       </div>
+       <div class="mt-4 pt-4 border-t border-green-400/30">
+        <p id="imc-message" class="text-sm text-green-100"></p>
+       </div>
+      </div><!-- Grid de edad y género -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 slide-in-up stagger-4"><!-- Edad -->
+       <div><label for="age" class="block text-sm font-semibold mb-3 flex items-center gap-2 text-white"> <span class="text-lg">🎂</span> Edad (años) </label> <input type="number" id="age" placeholder="30" step="1" min="13" max="120" class="w-full px-4 py-3 rounded-xl glass-input">
+       </div><!-- Género -->
+       <div><label for="gender" class="block text-sm font-semibold mb-3 flex items-center gap-2 text-white"> <span class="text-lg">⚧️</span> Género </label> <select id="gender" class="w-full px-4 py-3 rounded-xl glass-input"> <option value="">Seleccionar...</option> <option value="masculino">Masculino</option> <option value="femenino">Femenino</option> <option value="otro">Otro</option> </select>
+       </div>
+      </div><!-- Nivel de actividad -->
+      <div class="slide-in-up stagger-5"><label class="block text-sm font-semibold mb-4 flex items-center gap-2 text-white"> <span class="text-lg">⚡</span> Nivel de actividad física </label>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-3"><label class="activity-option cursor-pointer"> <input type="radio" name="activity" value="sedentario" class="sr-only activity-input">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">😴 Sedentario</p>
+          <p class="text-xs text-green-200 text-center mt-1">Poco o nada de ejercicio</p>
+         </div></label> <label class="activity-option cursor-pointer"> <input type="radio" name="activity" value="moderado" class="sr-only activity-input">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">🚶 Moderado</p>
+          <p class="text-xs text-green-200 text-center mt-1">3-5 días por semana</p>
+         </div></label> <label class="activity-option cursor-pointer"> <input type="radio" name="activity" value="activo" class="sr-only activity-input">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">💪 Activo</p>
+          <p class="text-xs text-green-200 text-center mt-1">6-7 días por semana</p>
+         </div></label>
+       </div>
+      </div><!-- Objetivos de salud -->
+      <div class="slide-in-up stagger-6"><label class="block text-sm font-semibold mb-4 flex items-center gap-2 text-white"> <span class="text-lg">🎯</span> ¿Cuál es tu objetivo principal? </label>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><label class="objective-option cursor-pointer"> <input type="checkbox" name="objective" value="perder-peso" class="sr-only">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">🔥 Perder peso</p>
+         </div></label> <label class="objective-option cursor-pointer"> <input type="checkbox" name="objective" value="ganar-musculo" class="sr-only">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">💪 Ganar músculo</p>
+         </div></label> <label class="objective-option cursor-pointer"> <input type="checkbox" name="objective" value="mantener-peso" class="sr-only">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">⚖️ Mantener peso</p>
+         </div></label> <label class="objective-option cursor-pointer"> <input type="checkbox" name="objective" value="mejorar-salud" class="sr-only">
+         <div class="p-4 rounded-xl transition-all duration-300">
+          <p class="font-semibold text-center">❤️ Mejorar salud</p>
+         </div></label>
+       </div>
+      </div><!-- Información importante -->
+      <div class="info-box rounded-2xl p-4 slide-in-up stagger-6">
+       <p class="text-sm flex gap-2"><span class="flex-shrink-0">ℹ️</span> <span>Tus datos se guardarán de forma segura y solo serán utilizados para personalizarte recomendaciones nutricionales.</span></p>
+      </div><!-- Botones de acción -->
+      <div class="flex flex-col sm:flex-row gap-4 pt-6 slide-in-up stagger-6"><button type="button" id="btn-back" class="flex-1 px-6 py-4 btn-secondary rounded-xl font-bold"> ← Regresar </button> <button type="submit" id="btn-continue" class="flex-1 px-6 py-4 btn-gradient rounded-xl shadow-lg"> Continuar → </button>
+      </div>
+     </form>
+    </div>
+   </div><!-- Información adicional -->
+   <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 slide-in-up">
+    <div class="feature-card rounded-2xl p-6 text-center"><span class="text-4xl mb-3 block">🏥</span>
+     <p class="font-semibold text-white mb-2">Datos verificados</p>
+     <p class="text-sm text-green-200">Información precisa y segura</p>
+    </div>
+    <div class="feature-card rounded-2xl p-6 text-center"><span class="text-4xl mb-3 block">📊</span>
+     <p class="font-semibold text-white mb-2">Análisis completo</p>
+     <p class="text-sm text-green-200">IMC y recomendaciones personalizadas</p>
+    </div>
+    <div class="feature-card rounded-2xl p-6 text-center"><span class="text-4xl mb-3 block">🔒</span>
+     <p class="font-semibold text-white mb-2">Privacidad garantizada</p>
+     <p class="text-sm text-green-200">Tus datos están protegidos</p>
+    </div>
+   </div>
+  </div><!-- Toast notification -->
+  <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full shadow-lg transition-all duration-300 opacity-0 pointer-events-none z-50"><span id="toast-message">Mensaje</span>
+  </div>
+  <script>
+    // ==========================================
+    // CONFIGURACIÓN DEL SDK
+    // ==========================================
+    const defaultConfig = {
+      main_title: 'Tu perfil de salud',
+      subtitle: 'Completa tu información para recibir recomendaciones personalizadas'
+    };
+
+    let config = { ...defaultConfig };
+
+    // ==========================================
+    // FUNCIONES DE CÁLCULO
+    // ==========================================
+    function calculateIMC() {
+      const weight = parseFloat(document.getElementById('weight').value);
+      const height = parseFloat(document.getElementById('height').value);
+
+      if (!weight || !height || weight <= 0 || height <= 0) {
+        document.getElementById('imc-card').classList.add('hidden');
+        return;
+      }
+
+      const heightInMeters = height / 100;
+      const imc = weight / (heightInMeters * heightInMeters);
+
+      document.getElementById('imc-card').classList.remove('hidden');
+      document.getElementById('imc-value').textContent = imc.toFixed(1);
+
+      let category = '';
+      let categoryText = '';
+      let color = '';
+      let message = '';
+
+      if (imc < 18.5) {
+        category = 'Bajo peso';
+        categoryText = '🔵 Bajo peso';
+        color = 'from-blue-500 to-cyan-600';
+        message = 'Tu IMC indica bajo peso. Considera consultar a un nutricionista para aumentar tu ingesta calórica de forma saludable.';
+      } else if (imc < 25) {
+        category = 'Peso normal';
+        categoryText = '🟢 Peso normal';
+        color = 'from-green-500 to-emerald-600';
+        message = '¡Excelente! Tu IMC está en el rango saludable. Mantén hábitos saludables.';
+      } else if (imc < 30) {
+        category = 'Sobrepeso';
+        categoryText = '🟡 Sobrepeso';
+        color = 'from-yellow-500 to-amber-600';
+        message = 'Tu IMC indica sobrepeso. Una alimentación equilibrada y actividad física regular pueden ayudarte.';
+      } else {
+        category = 'Obesidad';
+        categoryText = '🔴 Obesidad';
+        color = 'from-red-500 to-rose-600';
+        message = 'Tu IMC indica obesidad. Te recomendamos consultar a un profesional de la salud.';
+      }
+
+      const categoryBtn = document.getElementById('imc-category');
+      categoryBtn.textContent = categoryText;
+      categoryBtn.className = `inline-block px-4 py-2 rounded-full font-semibold text-white bg-gradient-to-r ${color}`;
+      document.getElementById('imc-message').textContent = message;
+    }
+
+    // ==========================================
+    // FUNCIONES DE INTERFAZ
+    // ==========================================
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function validateForm() {
+      const name = document.getElementById('name').value.trim();
+      const weight = document.getElementById('weight').value;
+      const height = document.getElementById('height').value;
+      const age = document.getElementById('age').value;
+      const gender = document.getElementById('gender').value;
+      const activity = document.querySelector('input[name="activity"]:checked');
+
+      if (!name) {
+        showToast('Por favor ingresa tu nombre');
+        return false;
+      }
+
+      if (!weight || weight <= 0) {
+        showToast('Por favor ingresa tu peso');
+        return false;
+      }
+
+      if (!height || height <= 0) {
+        showToast('Por favor ingresa tu altura');
+        return false;
+      }
+
+      if (!age || age <= 0) {
+        showToast('Por favor ingresa tu edad');
+        return false;
+      }
+
+      if (!gender) {
+        showToast('Por favor selecciona tu género');
+        return false;
+      }
+
+      if (!activity) {
+        showToast('Por favor selecciona tu nivel de actividad');
+        return false;
+      }
+
+      return true;
+    }
+
+    function saveUserData() {
+      const userData = {
+        name: document.getElementById('name').value.trim(),
+        weight: parseFloat(document.getElementById('weight').value),
+        height: parseFloat(document.getElementById('height').value),
+        age: parseInt(document.getElementById('age').value),
+        gender: document.getElementById('gender').value,
+        activityLevel: document.querySelector('input[name="activity"]:checked').value,
+        objectives: Array.from(document.querySelectorAll('input[name="objective"]:checked')).map(el => el.value)
+      };
+
+      localStorage.setItem('userHealthData', JSON.stringify(userData));
+      return userData;
+    }
+
+    // ==========================================
+    // EVENT LISTENERS
+    // ==========================================
+    function setupEventListeners() {
+      document.getElementById('weight').addEventListener('input', calculateIMC);
+      document.getElementById('height').addEventListener('input', calculateIMC);
+
+      document.querySelectorAll('.activity-option').forEach(label => {
+        label.addEventListener('click', function() {
+          document.querySelectorAll('.activity-option div').forEach(div => {
+            div.classList.remove('bg-gradient-to-r', 'from-green-500', 'to-lime-500');
+          });
+        });
+      });
+
+      document.querySelectorAll('.objective-option').forEach(label => {
+        label.addEventListener('click', function() {
+          // Checkbox handling is automatic
+        });
+      });
+
+      document.getElementById('btn-back').addEventListener('click', () => {
+        showToast('Regresando...');
+        setTimeout(() => {
+          window.history.back();
+        }, 500);
+      });
+
+      document.getElementById('health-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (!validateForm()) {
+          return;
+        }
+
+        const userData = saveUserData();
+        showToast('¡Datos guardados! Redirigiendo...');
+
+        setTimeout(() => {
+          window.location.href = 'seleccion.html';
+        }, 1000);
+      });
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN DEL SDK
+    // ==========================================
+    async function initSDK() {
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (newConfig) => {
+            config = { ...newConfig };
+            document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+          },
+          mapToCapabilities: (cfg) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (cfg) => new Map([
+            ['main_title', cfg.main_title || defaultConfig.main_title],
+            ['subtitle', cfg.subtitle || defaultConfig.subtitle]
+          ])
+        });
+      }
+    }
+
+    // ==========================================
+    // CARGAR DATOS GUARDADOS
+    // ==========================================
+    function loadSavedData() {
+      const saved = localStorage.getItem('userHealthData');
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          document.getElementById('name').value = data.name || '';
+          document.getElementById('weight').value = data.weight || '';
+          document.getElementById('height').value = data.height || '';
+          document.getElementById('age').value = data.age || '';
+          document.getElementById('gender').value = data.gender || '';
+
+          if (data.activityLevel) {
+            const activityRadio = document.querySelector(`input[name="activity"][value="${data.activityLevel}"]`);
+            if (activityRadio) {
+              activityRadio.checked = true;
+            }
+          }
+
+          if (data.objectives && Array.isArray(data.objectives)) {
+            data.objectives.forEach(obj => {
+              const checkbox = document.querySelector(`input[name="objective"][value="${obj}"]`);
+              if (checkbox) {
+                checkbox.checked = true;
+              }
+            });
+          }
+
+          calculateIMC();
+        } catch (e) {
+          console.error('Error cargando datos guardados', e);
+        }
+      }
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN
+    // ==========================================
+    async function init() {
+      await initSDK();
+      setupEventListeners();
+      loadSavedData();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c9e6c1a45ae824f',t:'MTc3MDQyMDQ4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

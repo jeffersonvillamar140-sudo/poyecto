@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Nutricional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Outfit', sans-serif;
+      cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><text y='24' font-size='24'>🥕</text></svg>") 4 4, auto;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+    }
+    
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(20px) rotate(-10deg); }
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    
+    .animated-bg {
+      background: linear-gradient(-45deg, #2d5016, #4a7c23, #65a30d, #84cc16, #a3e635);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    .floating-emoji {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0.6;
+      pointer-events: none;
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .floating-emoji:nth-child(even) {
+      animation: floatReverse 7s ease-in-out infinite;
+    }
+    
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    
+    .glass-dark {
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .card-animate {
+      animation: fadeInUp 0.6s ease forwards;
+      opacity: 0;
+    }
+    
+    .card-animate:nth-child(1) { animation-delay: 0.1s; }
+    .card-animate:nth-child(2) { animation-delay: 0.2s; }
+    .card-animate:nth-child(3) { animation-delay: 0.3s; }
+    .card-animate:nth-child(4) { animation-delay: 0.4s; }
+    .card-animate:nth-child(5) { animation-delay: 0.5s; }
+    .card-animate:nth-child(6) { animation-delay: 0.6s; }
+    
+    .btn-glass {
+      background: linear-gradient(135deg, rgba(255, 180, 100, 0.9), rgba(255, 140, 50, 0.9));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 15px rgba(255, 140, 50, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-glass:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(255, 140, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    
+    .btn-glass:active {
+      transform: translateY(0);
+    }
+    
+    .modal-overlay {
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .modal-content {
+      animation: slideUp 0.4s ease;
+    }
+    
+    .badge {
+      background: linear-gradient(135deg, rgba(255, 200, 100, 0.95), rgba(255, 160, 60, 0.95));
+      color: #5c3d00;
+      font-weight: 600;
+    }
+    
+    .tab-active {
+      background: linear-gradient(135deg, rgba(255, 180, 100, 0.9), rgba(255, 140, 50, 0.9));
+      color: #fff;
+    }
+    
+    .tab-inactive {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .nutrient-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .progress-bar {
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      border-radius: 9999px;
+    }
+    
+    .progress-fill-protein {
+      background: linear-gradient(90deg, #ff9f43, #ffc048);
+    }
+    
+    .progress-fill-carbs {
+      background: linear-gradient(90deg, #fffbe6, #fff3b0);
+    }
+    
+    .progress-fill-fat {
+      background: linear-gradient(90deg, #f8e4d0, #ffe8d4);
+    }
+    
+    .recipe-image {
+      background: linear-gradient(135deg, rgba(255, 200, 150, 0.3), rgba(255, 160, 100, 0.3));
+    }
+    
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    .glow-text {
+      text-shadow: 0 0 20px rgba(255, 200, 100, 0.5);
+    }
+    
+    .ingredient-item {
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 3px solid rgba(255, 180, 100, 0.8);
+    }
+    
+    .step-number {
+      background: linear-gradient(135deg, rgba(255, 180, 100, 0.9), rgba(255, 140, 50, 0.9));
+      color: #fff;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto scrollbar-hide">
+  <div id="app" class="min-h-full animated-bg relative"><!-- Floating Emojis Background -->
+   <div id="floating-emojis" class="fixed inset-0 overflow-hidden pointer-events-none z-0"><span class="floating-emoji" style="top: 5%; left: 8%; animation-delay: 0s;">🥑</span> <span class="floating-emoji" style="top: 15%; left: 85%; animation-delay: 1s;">🍊</span> <span class="floating-emoji" style="top: 30%; left: 5%; animation-delay: 2s;">🥬</span> <span class="floating-emoji" style="top: 45%; left: 90%; animation-delay: 0.5s;">🍎</span> <span class="floating-emoji" style="top: 60%; left: 12%; animation-delay: 3s;">🥕</span> <span class="floating-emoji" style="top: 75%; left: 80%; animation-delay: 1.5s;">🍋</span> <span class="floating-emoji" style="top: 85%; left: 25%; animation-delay: 2.5s;">🥝</span> <span class="floating-emoji" style="top: 20%; left: 45%; animation-delay: 4s;">🫐</span> <span class="floating-emoji" style="top: 50%; left: 70%; animation-delay: 0.8s;">🍇</span> <span class="floating-emoji" style="top: 70%; left: 55%; animation-delay: 3.5s;">🌿</span> <span class="floating-emoji" style="top: 90%; left: 65%; animation-delay: 1.2s;">🥦</span> <span class="floating-emoji" style="top: 35%; left: 30%; animation-delay: 2.2s;">🍑</span> <span class="floating-emoji" style="top: 55%; left: 40%; animation-delay: 4.5s;">🍓</span> <span class="floating-emoji" style="top: 10%; left: 60%; animation-delay: 0.3s;">🌱</span>
+   </div><!-- Main Content -->
+   <div class="relative z-10 min-h-full flex flex-col"><!-- Header -->
+    <header class="glass sticky top-0 z-20 px-4 py-4 md:px-8">
+     <div class="max-w-7xl mx-auto flex items-center justify-between"><button onclick="goBack()" class="glass-card p-2 rounded-xl hover:bg-white/20 transition-all">
+       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+       </svg></button>
+      <div class="flex items-center gap-3"><!-- Logo - Ensalada -->
+       <div class="text-4xl md:text-5xl">
+        🥗
+       </div>
+       <div class="text-center">
+        <h1 id="app-title" class="text-xl md:text-2xl font-bold text-white glow-text">Data Nutricional</h1>
+        <p id="app-subtitle" class="text-xs md:text-sm text-white/80">Tu compañero de nutrición</p>
+       </div>
+      </div><button onclick="playClick()" class="glass-card p-2 rounded-xl hover:bg-white/20 transition-all">
+       <div class="w-8 h-8 rounded-full bg-gradient-to-br from-orange-300 to-orange-500 flex items-center justify-center">
+        <svg class="w-5 h-5 text-white" fill="currentColor" viewbox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+        </svg>
+       </div></button>
+     </div>
+    </header><!-- Recipe Grid -->
+    <main class="flex-1 px-4 py-8 md:px-8">
+     <div class="max-w-6xl mx-auto">
+      <div id="recipe-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Cards will be rendered by JS -->
+      </div>
+     </div>
+    </main>
+   </div><!-- Modal -->
+   <div id="modal" class="fixed inset-0 z-50 hidden">
+    <div class="modal-overlay absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="modal-content absolute inset-x-4 top-4 bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-2xl glass-dark rounded-3xl overflow-hidden flex flex-col">
+     <div id="modal-content" class="flex-1 overflow-auto scrollbar-hide"><!-- Modal content rendered by JS -->
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Audio context for sounds
+    let audioContext = null;
+    
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+    
+    function playClick() {
+      try {
+        initAudio();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.1);
+      } catch (e) {}
+    }
+    
+    function playOpen() {
+      try {
+        initAudio();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.15);
+        gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.15);
+      } catch (e) {}
+    }
+
+    // Recipe Data
+    const recipes = [
+      {
+        id: 1,
+        name: "Licuado \"Mass Gainer\" Casero",
+        image: "img/receta3-1.jpg",
+        badge: "Alta en calorías",
+        summary: "850 kcal • 45g proteína • 32g grasa",
+        time: "5 min",
+        difficulty: "Fácil",
+        diet: "Alto en proteína",
+        nutrition: {
+          calories: 850,
+          protein: 45,
+          carbs: 95,
+          fat: 32,
+          fiber: 8,
+          sugar: 45
+        },
+        benefits: [
+          "Aporta energía de alta densidad calórica",
+          "Favorece el aumento de masa muscular",
+          "Ideal para personas con metabolismo acelerado",
+          "Fácil digestión y absorción rápida"
+        ],
+        ingredients: [
+          "2 tazas de leche entera",
+          "1 plátano grande maduro",
+          "3 cucharadas de avena",
+          "2 cucharadas de mantequilla de maní",
+          "1 scoop de proteína en polvo",
+          "1 cucharada de miel",
+          "Hielo al gusto"
+        ],
+        steps: [
+          "Agrega la leche entera al vaso de la licuadora como base líquida.",
+          "Añade el plátano en trozos, la avena y la mantequilla de maní.",
+          "Incorpora el scoop de proteína y la miel.",
+          "Agrega hielo al gusto y licúa por 2 minutos hasta obtener consistencia cremosa.",
+          "Sirve inmediatamente para conservar nutrientes."
+        ],
+        tips: "Puedes agregar cacao en polvo para versión chocolate o fresas congeladas para más vitaminas."
+      },
+      {
+        id: 2,
+        name: "Pasta Cremosa con Pollo y Pesto",
+        image: "img/receta3-2.jpg",
+        badge: "Balanceada",
+        summary: "720 kcal • 48g proteína • 28g grasa",
+        time: "25 min",
+        difficulty: "Media",
+        diet: "Mediterránea",
+        nutrition: {
+          calories: 720,
+          protein: 48,
+          carbs: 65,
+          fat: 28,
+          fiber: 4,
+          sugar: 5
+        },
+        benefits: [
+          "Combinación perfecta de proteína y carbohidratos",
+          "Grasas saludables del pesto y aceite de oliva",
+          "Ideal para recuperación post-entrenamiento",
+          "Sabor gourmet con ingredientes nutritivos"
+        ],
+        ingredients: [
+          "200g de pasta penne",
+          "200g de pechuga de pollo",
+          "3 cucharadas de pesto casero",
+          "1/2 taza de crema de leche",
+          "1/4 taza de queso parmesano",
+          "Sal y pimienta al gusto",
+          "Albahaca fresca para decorar"
+        ],
+        steps: [
+          "Cocina la pasta en agua con sal hasta que esté al dente. Reserva 1/2 taza del agua de cocción.",
+          "Corta el pollo en cubos y salpimienta. Cocina en sartén con aceite hasta dorar.",
+          "En la misma sartén, agrega la crema y el pesto. Mezcla bien a fuego medio.",
+          "Incorpora la pasta cocida y el queso parmesano. Añade agua de cocción si es necesario.",
+          "Sirve caliente decorado con albahaca fresca y más parmesano."
+        ],
+        tips: "Usa pesto casero con albahaca fresca para mejores resultados. Puedes agregar espinacas para más nutrientes."
+      },
+      {
+        id: 3,
+        name: "Tostadas de Aguacate, Huevo y Queso",
+        image: "img/receta3-3.jpg",
+        badge: "Rica en grasas buenas",
+        summary: "480 kcal • 22g proteína • 32g grasa",
+        time: "10 min",
+        difficulty: "Fácil",
+        diet: "Vegetariana",
+        nutrition: {
+          calories: 480,
+          protein: 22,
+          carbs: 28,
+          fat: 32,
+          fiber: 9,
+          sugar: 3
+        },
+        benefits: [
+          "Grasas monoinsaturadas del aguacate",
+          "Proteína completa del huevo",
+          "Fibra que mantiene saciedad prolongada",
+          "Energía sostenida para toda la mañana"
+        ],
+        ingredients: [
+          "2 rebanadas de pan integral",
+          "1 aguacate maduro",
+          "2 huevos",
+          "50g de queso feta o mozzarella",
+          "Sal de mar y pimienta negra",
+          "Hojuelas de chile (opcional)",
+          "Jugo de medio limón"
+        ],
+        steps: [
+          "Tuesta el pan integral hasta que esté crujiente.",
+          "Machaca el aguacate con tenedor, agrega limón, sal y pimienta.",
+          "Prepara los huevos al gusto (pochados, revueltos o fritos).",
+          "Unta el aguacate generosamente sobre las tostadas.",
+          "Coloca los huevos encima y añade el queso desmenuzado.",
+          "Decora con hojuelas de chile si lo deseas."
+        ],
+        tips: "Para huevos pochados perfectos, usa agua con vinagre y crea un remolino antes de agregar el huevo."
+      },
+      {
+        id: 4,
+        name: "Bowl de Arroz, Carne Molida y Plátano Frito",
+        image: "img/receta3-4.jpg",
+        badge: "Alta en calorías",
+        summary: "780 kcal • 38g proteína • 35g grasa",
+        time: "30 min",
+        difficulty: "Media",
+        diet: "Ideal para volumen",
+        nutrition: {
+          calories: 780,
+          protein: 38,
+          carbs: 82,
+          fat: 35,
+          fiber: 5,
+          sugar: 12
+        },
+        benefits: [
+          "Alto contenido calórico para ganancia de peso",
+          "Carbohidratos complejos y simples combinados",
+          "Proteína de alta calidad de la carne",
+          "Potasio del plátano para músculos"
+        ],
+        ingredients: [
+          "1.5 tazas de arroz blanco cocido",
+          "200g de carne molida magra",
+          "1 plátano macho maduro",
+          "1/2 cebolla picada",
+          "2 dientes de ajo",
+          "Salsa de soya",
+          "Aceite para freír"
+        ],
+        steps: [
+          "Cocina el arroz blanco y reserva caliente.",
+          "En sartén con aceite, sofríe cebolla y ajo hasta dorar.",
+          "Agrega la carne molida, cocina hasta que esté bien hecha. Sazona con sal y salsa de soya.",
+          "En otra sartén, fríe las rodajas de plátano hasta dorar por ambos lados.",
+          "Arma el bowl: base de arroz, carne molida encima y plátanos fritos alrededor.",
+          "Decora con cebollín picado si lo deseas."
+        ],
+        tips: "Puedes agregar un huevo frito encima para más proteína. El plátano debe estar maduro con cáscara amarilla con puntos negros."
+      },
+      {
+        id: 5,
+        name: "Avena \"Overnight\" Cargada",
+        image: "img/receta3-5.jpg",
+        badge: "Alta en fibra",
+        summary: "520 kcal • 25g proteína • 18g grasa",
+        time: "5 min + reposo",
+        difficulty: "Muy fácil",
+        diet: "Vegetariana",
+        nutrition: {
+          calories: 520,
+          protein: 25,
+          carbs: 68,
+          fat: 18,
+          fiber: 12,
+          sugar: 28
+        },
+        benefits: [
+          "Carbohidratos de liberación lenta",
+          "Rica en fibra para digestión saludable",
+          "Preparación nocturna ahorra tiempo",
+          "Antioxidantes de frutas y semillas"
+        ],
+        ingredients: [
+          "1 taza de avena en hojuelas",
+          "1 taza de leche o yogurt griego",
+          "1 cucharada de semillas de chía",
+          "1 cucharada de miel o maple",
+          "1/2 taza de frutos rojos",
+          "2 cucharadas de nueces o almendras",
+          "Canela al gusto"
+        ],
+        steps: [
+          "En un frasco o recipiente, combina la avena con la leche o yogurt.",
+          "Agrega las semillas de chía, miel y canela. Mezcla bien.",
+          "Tapa y refrigera toda la noche (mínimo 4 horas).",
+          "Por la mañana, revuelve y añade los frutos rojos encima.",
+          "Corona con las nueces o almendras picadas.",
+          "Consume frío o calienta 1 minuto en microondas."
+        ],
+        tips: "Puedes preparar varios frascos el domingo para toda la semana. Agrega proteína en polvo para más punch."
+      },
+      {
+        id: 6,
+        name: "Salmón al Horno con Papas a la Mantequilla",
+        image: "img/receta3-6.webp",
+        badge: "Rica en Omega-3",
+        summary: "650 kcal • 42g proteína • 38g grasa",
+        time: "35 min",
+        difficulty: "Media",
+        diet: "Pescetariana",
+        nutrition: {
+          calories: 650,
+          protein: 42,
+          carbs: 32,
+          fat: 38,
+          fiber: 4,
+          sugar: 2
+        },
+        benefits: [
+          "Omega-3 para salud cardiovascular y cerebral",
+          "Proteína de alta biodisponibilidad",
+          "Vitamina D natural del salmón",
+          "Potasio de las papas para electrolitos"
+        ],
+        ingredients: [
+          "200g de filete de salmón",
+          "300g de papas baby",
+          "3 cucharadas de mantequilla",
+          "3 dientes de ajo picados",
+          "Jugo de 1 limón",
+          "Eneldo fresco",
+          "Sal y pimienta"
+        ],
+        steps: [
+          "Precalienta el horno a 200°C. Corta las papas por la mitad.",
+          "Coloca las papas en bandeja, sazona con sal, pimienta y 1 cda de mantequilla derretida.",
+          "Hornea las papas 15 minutos. Mientras, prepara el salmón.",
+          "Mezcla mantequilla restante con ajo, limón y eneldo. Unta sobre el salmón.",
+          "Agrega el salmón a la bandeja con las papas. Hornea 15-18 minutos más.",
+          "Sirve con rodajas de limón y eneldo fresco."
+        ],
+        tips: "No cocines el salmón en exceso para mantenerlo jugoso. El centro debe quedar ligeramente rosado."
+      }
+    ];
+
+    let currentRecipe = null;
+    let currentTab = 'nutrition';
+
+    // Default config
+    const defaultConfig = {
+      app_title: "Data Nutricional",
+      app_subtitle: "Tu compañero de nutrición",
+      primary_color: "#ff8c32",
+      secondary_color: "#fff8e7",
+      text_color: "#ffffff",
+      accent_color: "#ffb464",
+      surface_color: "rgba(255, 255, 255, 0.12)"
+    };
+
+    let config = { ...defaultConfig };
+
+    // Render recipe cards
+    function renderRecipeGrid() {
+      const grid = document.getElementById('recipe-grid');
+      grid.innerHTML = recipes.map((recipe, index) => `
+        <div class="card-animate glass-card rounded-3xl overflow-hidden hover:scale-[1.02] transition-transform duration-300" style="animation-delay: ${index * 0.1}s">
+          <div class="recipe-image h-40 overflow-hidden">
+  <img 
+    src="${recipe.image}" 
+    alt="${recipe.name}"
+    class="w-full h-full object-cover"
+  />
+</div>
+
+          <div class="p-5">
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <h3 class="font-bold text-lg text-white leading-tight">${recipe.name}</h3>
+            </div>
+            <span class="badge inline-block px-3 py-1 rounded-full text-xs mb-3">${recipe.badge}</span>
+            <p class="text-white/70 text-sm mb-4">${recipe.summary}</p>
+            <div class="flex items-center gap-4 text-xs text-white/60 mb-4">
+              <span class="flex items-center gap-1">⏱️ ${recipe.time}</span>
+              <span class="flex items-center gap-1">⚡ ${recipe.difficulty}</span>
+              <span class="flex items-center gap-1">🌱 ${recipe.diet}</span>
+            </div>
+            <button onclick="openRecipe(${recipe.id})" class="btn-glass w-full py-3 rounded-xl font-semibold text-white text-sm">
+              Ver receta
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Open recipe modal
+    function openRecipe(id) {
+      playOpen();
+      currentRecipe = recipes.find(r => r.id === id);
+      currentTab = 'nutrition';
+      renderModal();
+      document.getElementById('modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close modal
+    function closeModal() {
+      playClick();
+      document.getElementById('modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Switch tabs
+    function switchTab(tab) {
+      playClick();
+      currentTab = tab;
+      renderModal();
+    }
+function goBack() {
+  playClick();
+  window.location.href = "seleccion.html";
+}
+
+    // Calculate macro percentages
+    function getMacroPercentages(nutrition) {
+      const totalMacros = nutrition.protein + nutrition.carbs + nutrition.fat;
+      return {
+        protein: Math.round((nutrition.protein / totalMacros) * 100),
+        carbs: Math.round((nutrition.carbs / totalMacros) * 100),
+        fat: Math.round((nutrition.fat / totalMacros) * 100)
+      };
+    }
+
+    // Render modal content
+    function renderModal() {
+      if (!currentRecipe) return;
+      
+      const macros = getMacroPercentages(currentRecipe.nutrition);
+      
+      const modalContent = document.getElementById('modal-content');
+      modalContent.innerHTML = `
+        <!-- Header -->
+        <div class="sticky top-0 z-10 glass p-4">
+          <div class="flex items-center justify-between">
+            <button onclick="closeModal()" class="glass-card p-2 rounded-xl hover:bg-white/20 transition-all">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <h2 class="font-bold text-white text-lg truncate px-2">${currentRecipe.name}</h2>
+            <div class="w-9"></div>
+          </div>
+          
+          <!-- Tabs -->
+          <div class="flex gap-2 mt-4">
+            <button onclick="switchTab('nutrition')" class="flex-1 py-2 px-4 rounded-xl font-semibold text-sm transition-all ${currentTab === 'nutrition' ? 'tab-active' : 'tab-inactive'}">
+              🥗 Nutrición
+            </button>
+            <button onclick="switchTab('preparation')" class="flex-1 py-2 px-4 rounded-xl font-semibold text-sm transition-all ${currentTab === 'preparation' ? 'tab-active' : 'tab-inactive'}">
+              👨‍🍳 Preparación
+            </button>
+          </div>
+        </div>
+        
+        ${currentTab === 'nutrition' ? `
+        <!-- Nutrition Tab -->
+        <div class="p-5">
+          <!-- Image & Badge -->
+          <div class="recipe-image rounded-2xl h-48 overflow-hidden mb-5">
+  <img
+    src="${currentRecipe.image}"
+    alt="${currentRecipe.name}"
+    class="w-full h-full object-cover"
+  />
+</div>
+
+          
+          <div class="flex flex-wrap gap-2 mb-5">
+            <span class="badge px-3 py-1 rounded-full text-xs">${currentRecipe.badge}</span>
+            <span class="bg-white/10 text-white/80 px-3 py-1 rounded-full text-xs">${currentRecipe.diet}</span>
+          </div>
+          
+          <!-- Nutrition Cards -->
+          <h3 class="text-white font-bold mb-3 flex items-center gap-2">📊 Valores Nutricionales</h3>
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="nutrient-card rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-orange-300">${currentRecipe.nutrition.calories}</p>
+              <p class="text-xs text-white/60">Calorías</p>
+            </div>
+            <div class="nutrient-card rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-orange-300">${currentRecipe.nutrition.protein}g</p>
+              <p class="text-xs text-white/60">Proteínas</p>
+            </div>
+            <div class="nutrient-card rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-orange-300">${currentRecipe.nutrition.carbs}g</p>
+              <p class="text-xs text-white/60">Carbohidratos</p>
+            </div>
+            <div class="nutrient-card rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-orange-300">${currentRecipe.nutrition.fat}g</p>
+              <p class="text-xs text-white/60">Grasas</p>
+            </div>
+            <div class="nutrient-card rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-orange-300">${currentRecipe.nutrition.fiber}g</p>
+              <p class="text-xs text-white/60">Fibra</p>
+            </div>
+            <div class="nutrient-card rounded-2xl p-3 text-center">
+              <p class="text-2xl font-bold text-orange-300">${currentRecipe.nutrition.sugar}g</p>
+              <p class="text-xs text-white/60">Azúcares</p>
+            </div>
+          </div>
+          
+          <!-- Macro Distribution -->
+          <h3 class="text-white font-bold mb-3 flex items-center gap-2">📈 Distribución de Macros</h3>
+          <div class="glass-card rounded-2xl p-4 mb-6">
+            <div class="space-y-3">
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-orange-300">Proteínas</span>
+                  <span class="text-white/80">${macros.protein}%</span>
+                </div>
+                <div class="progress-bar h-3">
+                  <div class="progress-fill-protein h-full rounded-full transition-all duration-500" style="width: ${macros.protein}%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-yellow-200">Carbohidratos</span>
+                  <span class="text-white/80">${macros.carbs}%</span>
+                </div>
+                <div class="progress-bar h-3">
+                  <div class="progress-fill-carbs h-full rounded-full transition-all duration-500" style="width: ${macros.carbs}%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="text-orange-100">Grasas</span>
+                  <span class="text-white/80">${macros.fat}%</span>
+                </div>
+                <div class="progress-bar h-3">
+                  <div class="progress-fill-fat h-full rounded-full transition-all duration-500" style="width: ${macros.fat}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Benefits -->
+          <h3 class="text-white font-bold mb-3 flex items-center gap-2">🧠 Beneficios Nutricionales</h3>
+          <div class="glass-card rounded-2xl p-4 mb-6">
+            <ul class="space-y-2">
+              ${currentRecipe.benefits.map(b => `
+                <li class="flex items-start gap-2 text-sm text-white/80">
+                  <span class="text-green-400 mt-0.5">✓</span>
+                  ${b}
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          
+          <button onclick="switchTab('preparation')" class="btn-glass w-full py-3 rounded-xl font-semibold text-white">
+            Ver preparación →
+          </button>
+        </div>
+        ` : `
+        <!-- Preparation Tab -->
+        <div class="p-5">
+          <!-- Quick Info -->
+          <div class="flex gap-3 mb-6">
+            <div class="glass-card flex-1 rounded-2xl p-3 text-center">
+              <p class="text-2xl">⏱️</p>
+              <p class="text-xs text-white/60">Tiempo</p>
+              <p class="text-sm font-semibold text-white">${currentRecipe.time}</p>
+            </div>
+            <div class="glass-card flex-1 rounded-2xl p-3 text-center">
+              <p class="text-2xl">⚡</p>
+              <p class="text-xs text-white/60">Dificultad</p>
+              <p class="text-sm font-semibold text-white">${currentRecipe.difficulty}</p>
+            </div>
+          </div>
+          
+          <!-- Ingredients -->
+          <h3 class="text-white font-bold mb-3 flex items-center gap-2">🧺 Ingredientes</h3>
+          <div class="space-y-2 mb-6">
+            ${currentRecipe.ingredients.map(ing => `
+              <div class="ingredient-item rounded-lg p-3 text-sm text-white/90">
+                ${ing}
+              </div>
+            `).join('')}
+          </div>
+          
+          <!-- Steps -->
+          <h3 class="text-white font-bold mb-3 flex items-center gap-2">🔢 Pasos</h3>
+          <div class="space-y-4 mb-6">
+            ${currentRecipe.steps.map((step, i) => `
+              <div class="flex gap-3">
+                <div class="step-number w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">
+                  ${i + 1}
+                </div>
+                <p class="text-sm text-white/80 pt-1">${step}</p>
+              </div>
+            `).join('')}
+          </div>
+          
+          <!-- Tips -->
+          <h3 class="text-white font-bold mb-3 flex items-center gap-2">💡 Consejos</h3>
+          <div class="glass-card rounded-2xl p-4 mb-6">
+            <p class="text-sm text-white/80">${currentRecipe.tips}</p>
+          </div>
+          
+          <button onclick="switchTab('nutrition')" class="btn-glass w-full py-3 rounded-xl font-semibold text-white">
+            ← Ver nutrición
+          </button>
+        </div>
+        `}
+      `;
+    }
+
+    // Apply config to UI
+    async function onConfigChange(cfg) {
+      config = { ...defaultConfig, ...cfg };
+      
+      const titleEl = document.getElementById('app-title');
+      const subtitleEl = document.getElementById('app-subtitle');
+      
+      if (titleEl) titleEl.textContent = config.app_title || defaultConfig.app_title;
+      if (subtitleEl) subtitleEl.textContent = config.app_subtitle || defaultConfig.app_subtitle;
+    }
+
+    // Map to capabilities
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              cfg.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => cfg.secondary_color || defaultConfig.secondary_color,
+            set: (value) => {
+              cfg.secondary_color = value;
+              window.elementSdk.setConfig({ secondary_color: value });
+            }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (value) => {
+              cfg.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => cfg.accent_color || defaultConfig.accent_color,
+            set: (value) => {
+              cfg.accent_color = value;
+              window.elementSdk.setConfig({ accent_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    // Map to edit panel values
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ["app_title", cfg.app_title || defaultConfig.app_title],
+        ["app_subtitle", cfg.app_subtitle || defaultConfig.app_subtitle]
+      ]);
+    }
+
+    // Initialize
+    function init() {
+      renderRecipeGrid();
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities,
+          mapToEditPanelValues
+        });
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ca8ea89612c824f',t:'MTc3MDUzMDUyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
